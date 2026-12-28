@@ -1,0 +1,33 @@
+# BrainAge-X - full configuration for real data (IXI / OpenBHB / Cam-CAN train, OASIS held out)
+# on a Colab / Kaggle GPU (T4 / P100). Build the manifest with scripts/prepare_*.py first.
+inherit: demo_cpu.yaml
+
+data:
+  voxel_mm: 2.0                       # working grid 80 x 96 x 80 (Peng et al. SFCN at 2 mm)
+  root: data/real
+  manifest: data/real/manifest.csv
+  atlas: data/real/atlas_2mm.nii.gz
+  heldout_dataset: OASIS1
+
+preprocessing:
+  template: mni152                    # MNI152 template + brain mask bundled with nilearn
+
+model:
+  channels: [32, 64, 128, 256, 256, 64]
+
+training:
+  epochs: 60
+  batch_size: 8
+  lr: 0.01
+  lr_step: 25
+  ensemble_size: 5
+  amp: true
+  num_threads: 4
+
+explain:
+  gradcam_block: 4
+  occlusion_patch_mm: 20
+  occlusion_stride_mm: 12
+
+outputs:
+  dir: outputs/full

@@ -1,0 +1,25 @@
+# core
+numpy>=1.24
+scipy>=1.10
+pandas>=1.5,<3
+scikit-learn>=1.2
+scikit-image>=0.19
+statsmodels>=0.13
+matplotlib>=3.6
+pyyaml>=6.0
+nibabel>=5.0
+nilearn>=0.10          # bundled MNI152 template + brain mask
+torch>=1.12            # CUDA build on Colab / Kaggle
+# dashboard + report
+fastapi>=0.100
+uvicorn>=0.23
+python-multipart>=0.0.6
+fpdf2>=2.7
+openpyxl>=3.1          # .xlsx demographics
+xlrd>=2.0              # IXI.xls demographics (old .xls format)
+# optional, used automatically when installed
+# antspyx              # N4 bias correction + 12-dof affine registration
+xgboost>=1.7           # regional-feature models (saved in outputs/full/regional.pkl)
+# monai, torchio, captum, mlflow / wandb
+# external CLIs: dcm2niix, mri_synthstrip (FreeSurfer SynthStrip), hd-bet
+pytest>=7

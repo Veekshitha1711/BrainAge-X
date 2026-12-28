@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>BrainAge-X</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/plotly.js/2.27.0/plotly.min.js"></script>
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">
+    <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" d="M9 4a3 3 0 0 0-3 3v.2A3 3 0 0 0 4 10a3 3 0 0 0 1 2.2A3 3 0 0 0 6 17a3 3 0 0 0 3 3 3 3 0 0 0 3-3V7a3 3 0 0 0-3-3Zm6 0a3 3 0 0 1 3 3v.2a3 3 0 0 1 2 2.8 3 3 0 0 1-1 2.2 3 3 0 0 1-1 4.8 3 3 0 0 1-3 3 3 3 0 0 1-3-3"/></svg>
+    <span>BrainAge-X</span>
+    <small>Explainable, uncertainty-aware brain-age gap from T1 MRI</small>
+  </div>
+  <nav class="tabs" role="tablist">
+    <button role="tab" data-tab="upload" class="active">Analyse a scan</button>
+    <button role="tab" data-tab="report">Patient report</button>
+    <button role="tab" data-tab="performance">Model performance</button>
+  </nav>
+</header>
+
+<div id="banner" class="banner" hidden></div>
+
+<main>
+  <!-- ============ UPLOAD ============ -->
+  <section id="tab-upload" class="tab active">
+    <div class="grid2">
+      <div class="card">
+        <h2>Upload a T1-weighted MRI</h2>
+        <form id="upload-form">
+          <label class="drop" id="drop">
+            <input type="file" id="file" accept=".nii,.gz,.zip" hidden>
+            <span id="drop-text">Drop a <b>.nii / .nii.gz</b> file (or a .zip of DICOMs) here, or click to choose</span>
+          </label>
+          <div class="row">
+            <label>Chronological age <input type="number" id="age" min="18" max="100" step="0.1" required placeholder="e.g. 60"></label>
+            <label>Sex
+              <select id="sex"><option value="">Not given</option><option value="F">Female</option><option value="M">Male</option></select>
+            </label>
+          </div>
+          <button type="submit" class="primary" id="submit">Run analysis</button>
+        </form>
+        <h3>Or try a demo scan</h3>
+        <p class="muted small">Raw scanner-space phantoms with skull, head rotation and a strong bias field, from a scanner the model never saw in training.</p>
+        <div id="demos" class="demos"></div>
+      </div>
+      <div class="card">
+        <h2>Pipeline progress</h2>
+        <ol id="steps" class="steps"><li class="muted">No analysis running.</li></ol>
+        <div class="progress"><div id="bar"></div></div>
+        <p id="job-msg" class="small muted"></p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ REPORT ============ -->
+  <section id="tab-report" class="tab">
+    <div id="report-empty" class="card empty">Run an analysis to see the patient report.</div>
+    <div id="report" hidden>
+      <div class="card hero">
+        <div>
+          <div class="eyebrow" id="r-label"></div>
+          <h2 id="r-headline"></h2>
+          <div id="r-verdict" class="badge"></div>
+        </div>
+        <div class="tiles">
+          <div class="tile"><span class="k">Brain age</span><span class="v" id="r-ba"></span><span class="s" id="r-ba-ci"></span></div>
+          <div class="tile"><span class="k">Chronological age</span><span class="v" id="r-age"></span><span class="s" id="r-sex"></span></div>
+          <div class="tile"><span class="k">Brain-age gap</span><span class="v" id="r-gap"></span><span class="s" id="r-gap-ci"></span></div>
+          <div class="tile"><span class="k">Healthy-peer centile</span><span class="v" id="r-cent"></span><span class="s" id="r-cent-t"></span></div>
+        </div>
+        <a class="primary button" id="r-pdf" href="#" download>Download PDF report</a>
+      </div>
+
+      <div class="grid2">
+        <div class="card">
+          <div class="card-head">
+            <h3>3D brain with saliency overlay</h3>
+            <div class="controls">
+              <select id="ov-kind" aria-label="Overlay">
+                <option value="occlusion">Occlusion sensitivity</option>
+                <option value="gradcam">Grad-CAM</option>
+                <option value="none">No overlay</option>
+              </select>
+              <select id="ov-view" aria-label="View">
+                <option value="multi">Multiplanar</option>
+                <option value="render">3D render</option>
+                <option value="axial">Axial</option>
+                <option value="coronal">Coronal</option>
+                <option value="sagittal">Sagittal</option>
+              </select>
+            </div>
+          </div>
+          <div class="viewer"><canvas id="gl"></canvas><img id="slices-fallback" alt="Saliency slices" hidden></div>
+          <p class="small muted">Red: regions that pushed the predicted age <b>up</b> (looked older). Blue: pushed it down. Drag to move the crosshair or rotate.</p>
+        </div>
+        <div class="card">
+          <h3>Brain-age gap vs healthy reference</h3>
+          <div id="centile-chart" class="chart"></div>
+        </div>
+      </div>
+
+      <div class="grid2">
+        <div class="card">
+          <h3>Region-wise brain age</h3>
+          <div id="regional-chart" class="chart"></div>
+          <details><summary>Table view</summary><table class="data" id="regional-table"></table></details>
+        </div>
+        <div class="card">
+          <h3>Uncertainty & quality</h3>
+          <div id="unc-chart" class="chart short"></div>
+          <dl class="kv" id="qc"></dl>
+          <ul id="r-notes" class="notes"></ul>
+        </div>
+      </div>
+      <p class="disclaimer" id="r-disclaimer"></p>
+    </div>
+  </section>
+
+  <!-- ============ PERFORMANCE ============ -->
+  <section id="tab-performance" class="tab">
+    <div id="perf-empty" class="card empty">Model performance appears after running <code>scripts/fit_and_evaluate.py</code>.</div>
+    <div id="perf" hidden>
+      <div class="tiles four" id="perf-tiles"></div>
+      <div class="filters">
+        <label>Show <select id="pv-filter">
+          <option value="all">All evaluation subjects</option>
+          <option value="test">Healthy test set</option>
+          <option value="heldout">Held-out site</option>
+        </select></label>
+      </div>
+      <div class="grid2">
+        <div class="card"><h3>Predicted vs actual age</h3><div id="pv-chart" class="chart"></div></div>
+        <div class="card"><h3>Bias correction (healthy test set)</h3><div id="bias-chart" class="chart"></div></div>
+      </div>
+      <div class="grid2">
+        <div class="card"><h3>Brain-age gap by group (held-out site, age ≥ 55)</h3><div id="group-chart" class="chart"></div><div id="group-stats" class="small"></div></div>
+        <div class="card"><h3>Screening performance (ROC)</h3><div id="roc-chart" class="chart"></div></div>
+      </div>
+      <div class="grid2">
+        <div class="card"><h3>Region-wise brain age by group</h3><div id="reg-group-chart" class="chart tall"></div></div>
+        <div class="card"><h3>Models compared</h3><table class="data" id="baselines"></table>
+          <h3>MAE per dataset</h3><div id="ds-chart" class="chart short"></div></div>
+      </div>
+      <div class="grid2">
+        <div class="card"><h3>Training curves</h3><div id="hist-chart" class="chart"></div></div>
+        <div class="card"><h3>Uncertainty under image-quality shift</h3><div id="qs" class="kv-block"></div></div>
+      </div>
+    </div>
+  </section>
+</main>
+<script type="module" src="app.js"></script>
+</body>
+</html>

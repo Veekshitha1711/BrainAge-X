@@ -1,0 +1,15 @@
+# generated data and run outputs (large; regenerate with the scripts)
+data/
+outputs/
+app/jobs/
+__pycache__/
+*.pyc
+*.tmp
+
+# manuscripts and local outputs
+paper/
+*.nii
+*.nii.gz
+*.pt
+*.pkl
+.env

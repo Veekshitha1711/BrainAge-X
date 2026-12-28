@@ -1,0 +1,60 @@
+# BrainAge-X - CPU demo on synthetic phantoms (runs end-to-end on a laptop).
+# Results with this config demonstrate the software, NOT scientific findings.
+project: BrainAge-X
+
+data:
+  voxel_mm: 4.0                       # working grid 40 x 48 x 40
+  root: data/synthetic
+  manifest: data/synthetic/manifest.csv
+  atlas: data/synthetic/template/atlas_4mm.nii.gz
+  heldout_dataset: SYN-OASIS          # whole dataset held out (unseen scanner + clinical groups)
+  val_frac: 0.15
+  test_frac: 0.15
+  split_seed: 42
+
+preprocessing:
+  template: data/synthetic/template/template_t1_2mm.nii.gz
+  template_mask: data/synthetic/template/template_mask_2mm.nii.gz
+  skull_strip: [synthstrip, hdbet, fallback]
+  bias_correction: [ants_n4, fallback]
+  registration: [ants, fallback]
+  qc_brain_volume_ml: [800, 2600]
+  qc_min_ncc: 0.5
+  qc_min_dice: 0.8
+
+model:
+  name: sfcn                          # sfcn | resnet3d
+  channels: [8, 16, 32, 64, 64, 32]   # 5 conv blocks + 1x1x1 block (full: 32,64,128,256,256,64)
+  dropout: 0.5
+  bin_range: [14, 96]                 # one-year age bins
+  bin_step: 1.0
+  soft_label_sigma: 1.0
+
+training:
+  epochs: 18
+  batch_size: 16
+  optimizer: sgd                      # sgd | adam
+  lr: 0.02
+  momentum: 0.9
+  weight_decay: 0.001
+  lr_step: 7
+  lr_gamma: 0.3
+  ensemble_size: 3                    # deep ensemble members (different seeds)
+  amp: false
+  num_threads: 4
+  augment:
+    shift_vox: 2
+    flip: true
+    intensity: 0.1
+
+uncertainty:
+  mc_samples: 20                      # Monte Carlo dropout passes per ensemble member
+  flag_percentile: 95                 # flag scans with SD above this healthy-validation percentile
+
+explain:
+  gradcam_block: 3                    # conv block whose activations Grad-CAM uses (1-based)
+  occlusion_patch_mm: 24
+  occlusion_stride_mm: 16
+
+outputs:
+  dir: outputs/demo
