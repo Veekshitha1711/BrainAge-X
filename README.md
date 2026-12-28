@@ -141,7 +141,7 @@ The manuscript's numbers come from the steps below. Data are not redistributed: 
 
 1. **Preprocess** both cohorts with [notebooks/colab_full_training.ipynb](notebooks/colab_full_training.ipynb) (or `scripts/prepare_real_data.py`, see above). This produces `data/real/manifest.csv`, the preprocessed scans and the atlas.
 2. **Train and evaluate** with [notebooks/kaggle_training.ipynb](notebooks/kaggle_training.ipynb) (5 × SFCN + 3D ResNet, about 1 h on a T4), or locally with `scripts/train.py` and `scripts/fit_and_evaluate.py`. Main results: `outputs/full/metrics.json` and `outputs/full/predictions.csv`.
-3. **Leave-one-hospital-out test within IXI** with [notebooks/kaggle_loso.ipynb](notebooks/kaggle_loso.ipynb) or `python scripts/loso.py --config configs/full_gpu.yaml --members 3`. Results: `outputs/loso/loso_summary.csv`.
+3. **Leave-one-hospital-out test within IXI** with [notebooks/kaggle_loso.ipynb](notebooks/kaggle_loso.ipynb) or `python scripts/loso.py --config configs/full_gpu.yaml --members 3`. Results: `outputs/loso/loso_summary.csv`. Held-out-hospital MAE was 10.6 (Guy's), 6.4 (Hammersmith) and 8.1 years (IOP), against 5.0–6.0 years within the training hospitals.
 4. **Paper analyses** (CPU, minutes):
    ```bash
    python scripts/paper/site_calibration_analysis.py outputs/full/site_calibration.json   # recalibration vs ComBat-style, sample-size curve
