@@ -1,6 +1,6 @@
 # generated data and run outputs (large; regenerate with the scripts)
-data/
-outputs/
+/data/
+/outputs/
 app/jobs/
 __pycache__/
 *.pyc
