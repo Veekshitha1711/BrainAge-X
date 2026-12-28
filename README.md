@@ -150,7 +150,7 @@ The manuscript's numbers come from the steps below. Data are not redistributed: 
    python scripts/paper/make_figures.py paper/figures path/to/brainage_data.zip            # all manuscript figures
    ```
 
-**Trained weights.** The weights of the five SFCN members, the 3D ResNet, the calibration file and the regional models are attached to the GitHub release (trained on IXI only). Unzip them into `outputs/full/` and put the atlas in `data/real/` to run the dashboard or `scripts/analyze_scan.py` without retraining.
+**Trained weights.** The weights of the five SFCN members, the 3D ResNet, the calibration file and the regional models are attached to the [v1.0 release](https://github.com/Veekshitha1711/BrainAge-X/releases/tag/v1.0) (trained on IXI only). Unzip the archive in the repository root (files land in `outputs/full/`) and put the atlas in `data/real/` to run the dashboard or `scripts/analyze_scan.py` without retraining.
 
 **Software.** Python 3.10, PyTorch 2.x, ANTsPy, nibabel, nilearn, scikit-learn, XGBoost (`requirements.txt`). Seeds: data split 42, ensemble members 1000–1004, LOSO members 2000–2002.
 
