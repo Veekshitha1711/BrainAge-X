@@ -7,7 +7,7 @@ __pycache__/
 *.tmp
 
 # manuscripts and local outputs
-paper/
+/paper/
 *.nii
 *.nii.gz
 *.pt
